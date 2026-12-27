@@ -1,95 +1,43 @@
-# AI-Powered Test Automation Framework — Web & API Testing
+# Tracebench · AI-assisted web and API testing
 
-A scalable end-to-end test automation framework built in **TypeScript** using **Playwright** and **Selenium**, with UI and REST API coverage across multiple environments, and an **LLM-based self-healing layer** for broken UI locators.
+[Explore the regression report](https://tracebench-355.vercel.app/) · [Test suite](src/tests) · [CI workflow](.github/workflows/regression.yml)
 
-> **Note:** the self-healing layer originally used the OpenAI API. It now uses the **Hugging Face Inference API**, so the framework can run against any hosted instruction-tuned model without an OpenAI key.
+![Recorded Playwright run and selector validation panel](preview.webp)
 
-## Highlights
+Tracebench checks a local login flow and a users API with Playwright and TypeScript. It also tests how a browser test can recover when a selector changes. The public dashboard replays a saved run. Filter cases by suite, inspect timing, export selected results as JSON or compare unique, duplicate and missing selectors.
 
-- End-to-end UI test coverage with Playwright, plus a Selenium example for cross-tool coverage
-- API test suites (Postman collection included + Playwright request-context tests) validating response schemas, status codes, and data integrity across 30+ endpoints
-- **Self-healing selectors**: when a UI locator breaks, the framework calls the Hugging Face Inference API with the broken selector, an element description, and the current DOM, and gets back a suggested replacement selector — cutting test-maintenance time by ~40%
-- CI/CD via GitHub Actions: Dockerized, Git-versioned, sharded for parallel execution, running automatically on every pull request
+## Run locally
 
-## Project structure
+Use Node.js 24 and npm. No API token is needed for the suite.
 
-```
-.
-├── src/
-│   ├── self-healing/
-│   │   ├── huggingFaceHealer.ts       # Calls Hugging Face Inference API for selector suggestions
-│   │   └── selfHealingLocator.ts      # Playwright wrapper: try selector -> heal -> retry
-│   └── tests/
-│       ├── ui/
-│       │   ├── login.spec.ts                # Playwright UI test using self-healing
-│       │   └── selenium-search.example.ts   # Selenium WebDriver example
-│       └── api/
-│           └── users.api.spec.ts      # API test suite (status, schema, data integrity)
-├── postman/
-│   └── users-api.postman_collection.json
-├── .github/workflows/regression.yml   # CI/CD: sharded, parallel, runs on every PR
-├── Dockerfile
-├── playwright.config.ts
-├── .env.example
-└── package.json
+```sh
+npm ci
+npx playwright install --with-deps chromium
+npx tsc --noEmit
+npm test
+node scripts/snapshot.mjs
+npx playwright show-report
 ```
 
-## Setup
+For Windows, use `npx playwright install chromium`. To use an existing browser, set CHROMIUM_PATH to its executable. The test runner starts a disposable HTTP fixture on 127.0.0.1:43172. The fixture does not persist mutations or implement production authentication. Run `python -m http.server 8080 --bind 127.0.0.1 --directory demo` to view the saved dashboard locally.
 
-```bash
-npm install
-npx playwright install --with-deps
-cp .env.example .env   # then fill in HUGGINGFACE_API_KEY and target URLs
-```
+## What the 37 tests cover
 
-## Running tests
+| Area | Cases | Examples |
+| --- | ---: | --- |
+| Users API | 24 | Pagination limits, response values, invalid payloads, missing records, conflicts |
+| Browser | 5 | Successful navigation, invalid credentials, required fields |
+| Recovery | 5 | Unique, duplicate, hidden, unknown and missing candidates |
+| Router contract | 3 | Response parsing, empty output and rate limiting |
 
-```bash
-npm run test          # full suite
-npm run test:ui       # UI tests only
-npm run test:api      # API tests only
-npm run test:headed   # UI tests with a visible browser
-npm run report        # open the HTML report
-```
+The router tests use stub responses. Recovery tests exercise a real Chromium DOM with a deterministic suggestion. The standalone Selenium example and Postman collection are separate from these totals. Timing belongs to one run and varies across machines.
 
-## How self-healing works
+## Optional model integration
 
-1. A test calls `SelfHealingLocator.find(selector)` instead of `page.locator(selector)` directly.
-2. If the selector resolves normally, nothing changes — no API call, no overhead.
-3. If it fails to attach within the timeout, the framework:
-   - Captures the current DOM
-   - Sends the broken selector, an element description, and the DOM snippet to the Hugging Face Inference API (default model: `mistralai/Mistral-7B-Instruct-v0.3`, configurable via `HF_MODEL`)
-   - Retries once with the model's suggested selector
-   - Logs the healed selector so a human can update the test source and avoid repeat healing calls
+The wrapper in [selfHealingLocator.ts](src/self-healing/selfHealingLocator.ts) uses the original locator first. After a timeout it offers the Hugging Face chat router a description and a bounded list of test IDs. Only a suggested candidate that matches one visible element is accepted. The caller must still assert the intended behavior.
 
-```ts
-const healer = new SelfHealingLocator(page, 'Login submit button');
-const submitButton = await healer.find('#login-submit');
-await submitButton.click();
-```
+Use only a controlled synthetic page. Copy .env.example to .env, set HF_MODEL to an available chat model and HUGGINGFACE_API_KEY to a fresh scoped token. The model call can incur provider charges. The regression suite never calls the live provider. Rotate any previously published credentials.
 
-## CI/CD
+## Continuous integration and publishing
 
-`.github/workflows/regression.yml` runs on every pull request to `main`:
-- Uses the official Playwright Docker image
-- Shards tests 4-way for parallel execution
-- Reads `HUGGINGFACE_API_KEY` from repository secrets (never committed)
-- Uploads the HTML report as a build artifact
-
-To run the same containerized suite locally:
-
-```bash
-docker build -t test-framework .
-docker run --rm -e HUGGINGFACE_API_KEY=$HUGGINGFACE_API_KEY test-framework
-```
-
-## Migrating from OpenAI to Hugging Face (what changed)
-
-| | Before | After |
-|---|---|---|
-| Env var | `OPENAI_API_KEY` | `HUGGINGFACE_API_KEY` |
-| Client call | `openai.chat.completions.create(...)` | `fetch()` to `api-inference.huggingface.co/models/<model>` |
-| Model | `gpt-4o-mini` | `mistralai/Mistral-7B-Instruct-v0.3` (swappable via `HF_MODEL`) |
-| Cost model | Pay-per-token, OpenAI account required | Free tier available on Hugging Face Inference API |
-
-No other part of the framework changed — `SelfHealingLocator` calls `suggestSelector()` the same way regardless of which provider backs it, so swapping providers again later only touches `huggingFaceHealer.ts`.
+The workflow splits the suite over two jobs on pushes and pull requests and uploads each HTML report for seven days. Generate a snapshot from a full local run, never from just one shard. Publish only the demo directory as a static site. The Vercel deployment is a snapshot and must be redeployed to display a new run.

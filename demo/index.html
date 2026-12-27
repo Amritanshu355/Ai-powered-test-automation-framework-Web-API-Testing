@@ -1,0 +1,580 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Tracebench · Regression report</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        --bg: #f5f6fa;
+        --card: #fff;
+        --ink: #182036;
+        --muted: #59647a;
+        --border: #dce1ec;
+        --accent: #5543d7;
+        --good: #087759;
+        --wash: #f0edff;
+        --warn: #b94225;
+        background: var(--bg);
+        color: var(--ink);
+        margin: 0;
+        font:
+          14px/1.5 system-ui,
+          sans-serif;
+      }
+      body.dark {
+        --bg: #081118;
+        --card: #101d27;
+        --ink: #edf5fa;
+        --muted: #a2b6c5;
+        --border: #233949;
+        --accent: #69ddd0;
+        --good: #6ae6af;
+        --wash: #123338;
+        --warn: #ff9c78;
+        color-scheme: dark;
+      }
+      main,
+      header {
+        width: min(1120px, 92%);
+        margin: auto;
+      }
+      header,
+      .row,
+      nav,
+      .actions,
+      .legend {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      header,
+      .row {
+        justify-content: space-between;
+      }
+      header {
+        padding: 18px 0;
+        border-bottom: 1px solid var(--border);
+      }
+      strong.logo {
+        font-size: 19px;
+        letter-spacing: -0.6px;
+      }
+      i {
+        display: inline-grid;
+        place-items: center;
+        background: var(--accent);
+        color: var(--bg);
+        border-radius: 9px;
+        width: 34px;
+        height: 34px;
+        margin-right: 9px;
+        font-style: normal;
+      }
+      a,
+      button {
+        cursor: pointer;
+        font-weight: 600;
+        text-decoration: none;
+        color: var(--accent);
+      }
+      button,
+      input,
+      select {
+        font: inherit;
+        font-weight: 500;
+        padding: 9px 14px;
+        border: 1px solid var(--border);
+        background: var(--card);
+        color: var(--ink);
+        border-radius: 9px;
+        max-width: 100%;
+      }
+      button:hover,
+      a:hover {
+        filter: brightness(0.87);
+        border-color: var(--accent);
+      }
+      button.primary {
+        background: var(--accent);
+        color: var(--bg);
+        border-color: transparent;
+        font-weight: 650;
+      }
+      h1 {
+        font-size: clamp(27px, 4vw, 38px);
+        letter-spacing: -1.4px;
+        margin: 0;
+      }
+      h2 {
+        font-size: 16px;
+        margin: 0;
+        letter-spacing: -0.3px;
+      }
+      p {
+        color: var(--muted);
+        margin: 4px 0 0;
+      }
+      .lead {
+        margin: 32px 0 24px;
+      }
+      .label,
+      small,
+      th {
+        font:
+          600 11px/1.5 ui-monospace,
+          monospace;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+      .label {
+        color: var(--accent);
+      }
+      .metrics,
+      .pair {
+        display: grid;
+        gap: 16px;
+        grid-template-columns: repeat(4, 1fr);
+        margin-bottom: 16px;
+      }
+      .pair {
+        grid-template-columns: 1.5fr 1fr;
+      }
+      article,
+      section {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 20px;
+        min-width: 0;
+      }
+      article b {
+        display: block;
+        font-size: 30px;
+        letter-spacing: -1px;
+        font-variant-numeric: tabular-nums;
+      }
+      article:first-child b,
+      .accent {
+        color: var(--accent);
+      }
+      .good {
+        color: var(--good);
+      }
+      .warn {
+        color: var(--warn);
+      }
+      .bars {
+        height: 150px;
+        display: flex;
+        align-items: end;
+        gap: 4px;
+        margin: 18px 0 7px;
+        background: repeating-linear-gradient(
+          0deg,
+          var(--border) 0 1px,
+          transparent 1px 25%
+        );
+      }
+      .bar {
+        flex: 1;
+        background: var(--accent);
+        min-width: 1px;
+        border-radius: 3px 3px 0 0;
+        transition: height 0.3s;
+      }
+      .bar:hover {
+        opacity: 0.6;
+      }
+      .legend {
+        justify-content: space-between;
+        color: var(--muted);
+        font-size: 12px;
+      }
+      .wrap {
+        overflow: auto;
+      }
+      table {
+        border-collapse: collapse;
+        width: 100%;
+        text-align: left;
+        margin-top: 12px;
+      }
+      td,
+      th {
+        border-bottom: 1px solid var(--border);
+        padding: 12px 8px;
+        white-space: nowrap;
+      }
+      td:last-child,
+      th:last-child {
+        text-align: right;
+      }
+      code,
+      .chip {
+        font: 12px monospace;
+        color: var(--accent);
+        background: var(--wash);
+        border-radius: 6px;
+        padding: 5px 8px;
+      }
+      .chip {
+        white-space: nowrap;
+      }
+      .detail {
+        background: var(--wash);
+        border-radius: 10px;
+        padding: 15px;
+        margin: 16px 0;
+        overflow-wrap: anywhere;
+      }
+      footer {
+        color: var(--muted);
+        font-size: 12px;
+        padding: 20px 0 36px;
+      }
+      .map {
+        position: relative;
+        aspect-ratio: 2;
+        background:
+          linear-gradient(90deg, var(--border) 1px, transparent 1px),
+          linear-gradient(var(--border) 1px, transparent 1px);
+        background-size: 10% 20%;
+        margin-top: 12px;
+      }
+      .map img {
+        width: 100%;
+        opacity: 0.65;
+      }
+      .pin {
+        position: absolute;
+        transform: translate(-50%, -50%);
+        padding: 0;
+        border: 2px solid var(--card);
+        width: 15px;
+        height: 15px;
+        background: var(--accent);
+        border-radius: 50%;
+        box-shadow: 0 0 0 6px #31bca440;
+      }
+      .pin:hover,
+      .pin.active {
+        background: var(--warn);
+        box-shadow: 0 0 0 9px #ff975c44;
+      }
+      .track {
+        background: var(--border);
+        border-radius: 8px;
+        margin: 8px 0 15px;
+        height: 6px;
+      }
+      .track div {
+        height: 100%;
+        border-radius: 8px;
+        background: var(--accent);
+      }
+      .foot {
+        margin-top: 14px;
+        font-size: 13px;
+      }
+      progress {
+        width: 100%;
+        accent-color: var(--accent);
+      }
+      input {
+        width: 200px;
+      }
+      @media (max-width: 760px) {
+        .pair {
+          grid-template-columns: 1fr;
+        }
+        .metrics {
+          grid-template-columns: 1fr 1fr;
+          gap: 9px;
+        }
+        section,
+        article {
+          padding: 14px;
+        }
+        .lead {
+          margin: 20px 0;
+        }
+        article b {
+          font-size: 24px;
+        }
+        header {
+          gap: 6px;
+        }
+        button,
+        input,
+        select {
+          padding: 8px 10px;
+          font-size: 13px;
+        }
+        nav {
+          gap: 8px;
+        }
+        input {
+          width: 150px;
+        }
+        .bars {
+          gap: 2px;
+        }
+        .chip {
+          font-size: 11px;
+        }
+        td:first-child {
+          white-space: normal;
+          min-width: 155px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <strong class="logo"><i>✓</i>Tracebench</strong>
+      <nav>
+        <a
+          href="https://github.com/Amritanshu355/Ai-powered-test-automation-framework-Web-API-Testing"
+          >GitHub ↗</a
+        ><button id="theme">Switch theme</button>
+      </nav>
+    </header>
+    <main>
+      <div class="row lead">
+        <div>
+          <span class="label" id="mode">Playwright / Local fixture</span>
+          <h1>Regression report</h1>
+          <p id="subtitle">Loading the saved run…</p>
+        </div>
+        <div class="actions">
+          <button id="download">↓ Export JSON</button
+          ><button class="primary" id="play">Replay run</button>
+        </div>
+      </div>
+      <div id="metrics" class="metrics"></div>
+      <div class="pair">
+        <section>
+          <div class="row">
+            <h2>Test duration</h2>
+            <span class="chip" id="peak"></span>
+          </div>
+          <div class="bars" id="bars"></div>
+          <div class="legend">
+            <span>First test</span><span>Milliseconds per test</span
+            ><span>Last test</span>
+          </div>
+          <progress
+            id="progress"
+            value="0"
+            aria-label="Replay progress"
+          ></progress>
+        </section>
+        <section>
+          <div class="row">
+            <h2>Selector recovery</h2>
+            <span class="chip">Interactive</span>
+          </div>
+          <p>
+            Try a replacement for a missing login button. Only a unique, visible
+            match passes.
+          </p>
+          <div class="detail">
+            <code>#login-submit</code> →
+            <select aria-label="Candidate" id="candidate">
+              <option>Unique</option>
+              <option>Duplicate</option>
+              <option>Missing</option>
+            </select>
+            <p id="decision" aria-live="polite">
+              Choose a scenario and validate the match.
+            </p>
+          </div>
+          <button id="validate">Validate selector</button>
+          <div
+            id="sandbox"
+            aria-hidden="true"
+            inert
+            style="display: inline-flex; margin-left: 8px; gap: 4px"
+          ></div>
+        </section>
+      </div>
+      <section>
+        <div class="row">
+          <h2>Test results</h2>
+          <div class="actions">
+            <input
+              id="search"
+              type="search"
+              placeholder="Search records"
+              aria-label="Search records"
+            /><select id="filter" aria-label="Filter records"></select>
+          </div>
+        </div>
+        <div class="wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Test case</th>
+                <th>Suite</th>
+                <th>Result</th>
+                <th>Duration</th>
+              </tr>
+            </thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+        <p class="foot" id="count"></p>
+      </section>
+      <footer>
+        Recorded test run · Router responses and selector suggestions are
+        simulated. Replay shows the saved results in sequence.
+      </footer>
+    </main>
+    <script>
+      const el = (id) => document.getElementById(id);
+      el("theme").onclick = () => document.body.classList.toggle("dark");
+      function metrics(values) {
+        el("metrics").innerHTML = values
+          .map(
+            ([k, v]) =>
+              "<article><small>" + k + "</small><b>" + v + "</b></article>",
+          )
+          .join("");
+      }
+      function list(data, fields) {
+        const body = el("rows");
+        body.replaceChildren();
+        for (const item of data) {
+          const row = body.insertRow();
+          for (const [v, c] of fields(item)) {
+            const cell = row.insertCell();
+            cell.textContent = v;
+            cell.className = c || "";
+          }
+        }
+        el("count").textContent = data.length
+          ? data.length + " matching records"
+          : "No matching records. Try another filter.";
+        el("download").onclick = () => {
+          const link = document.createElement("a");
+          link.href = URL.createObjectURL(
+            new Blob([JSON.stringify(data, null, 2)], {
+              type: "application/json",
+            }),
+          );
+          link.download = "Tracebench-report.json";
+          link.click();
+          setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+        };
+      }
+      function filters(names) {
+        for (const n of names) el("filter").add(new Option(n, n));
+        el("filter").onchange = render;
+        el("search").oninput = render;
+      }
+      function matches(x) {
+        return JSON.stringify(x)
+          .toLowerCase()
+          .includes(el("search").value.trim().toLowerCase());
+      }
+      function bars(values, units) {
+        const max = Math.max(1, ...values);
+        el("bars").innerHTML = values
+          .map(
+            (n) =>
+              '<div class="bar" style="height:' +
+              Math.max(1, (n / max) * 100) +
+              '%" title="' +
+              n +
+              " " +
+              units +
+              '"></div>',
+          )
+          .join("");
+      }
+
+      let tests = [],
+        shown = [],
+        duration = 0,
+        timer;
+      function render() {
+        const f = el("filter").value;
+        const data = shown.filter(
+          (x) => (f === "All suites" || x.suite === f) && matches(x),
+        );
+        const pass = shown.filter((x) => x.status === "passed").length;
+        metrics([
+          ["Passed", pass + " / " + tests.length],
+          ["Failed", shown.filter((x) => x.status === "failed").length],
+          ["Run time", (duration / 1000).toFixed(2) + " s"],
+          ["Test suites", new Set(tests.map((x) => x.suite)).size],
+        ]);
+        el("progress").max = tests.length || 1;
+        el("progress").value = shown.length;
+        bars(
+          data.map((x) => x.ms),
+          "ms",
+        );
+        el("peak").textContent =
+          "Peak " + Math.max(0, ...data.map((x) => x.ms)) + " ms";
+        list(data, (x) => [
+          [x.name],
+          [x.suite],
+          [x.status, x.status === "passed" ? "good" : "warn"],
+          [x.ms + " ms"],
+        ]);
+      }
+      el("validate").onclick = () => {
+        const box = el("sandbox");
+        box.innerHTML = '<button data-testid="login">Login</button>'.repeat(
+          [1, 2, 0][el("candidate").selectedIndex],
+        );
+        const found = box.querySelectorAll('[data-testid="login"]');
+        el("decision").textContent =
+          found.length === 1 && found[0].getClientRects().length
+            ? 'Accepted · one match for [data-testid="login"]'
+            : "Rejected · " + found.length + " matches";
+      };
+      el("play").disabled = true;
+      fetch("results.json")
+        .then((r) => r.json())
+        .then((report) => {
+          tests = report.rows;
+          shown = tests;
+          duration = report.duration;
+          el("subtitle").textContent =
+            "Saved run · " +
+            new Date(report.date).toUTCString() +
+            " · Two parallel workers";
+          filters(["All suites", ...new Set(tests.map((x) => x.suite))]);
+          render();
+          el("play").disabled = false;
+          el("play").onclick = () => {
+            clearInterval(timer);
+            shown = [];
+            render();
+            el("play").textContent = "Restart replay";
+            timer = setInterval(() => {
+              shown = tests.slice(0, shown.length + 1);
+              render();
+              if (shown.length === tests.length) {
+                clearInterval(timer);
+                el("play").textContent = "Replay run";
+              }
+            }, 100);
+          };
+        })
+        .catch(
+          () =>
+            (el("subtitle").textContent =
+              "Report unavailable. Serve the demo folder over HTTP."),
+        );
+    </script>
+  </body>
+</html>

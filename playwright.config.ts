@@ -1,24 +1,22 @@
-import { defineConfig, devices } from '@playwright/test';
-import * as dotenv from 'dotenv';
-
-dotenv.config();
-
+import { defineConfig } from "@playwright/test";
+import "dotenv/config";
 export default defineConfig({
-  testDir: './src/tests',
-  timeout: 30_000,
+  testDir: "./src/tests",
   fullyParallel: true,
-  retries: process.env.CI ? 2 : 0,
-  workers: process.env.CI ? 4 : undefined,
-  reporter: [['html', { open: 'never' }], ['list']],
-  use: {
-    baseURL: process.env.BASE_URL || 'https://example.com',
-    trace: 'retain-on-failure',
-    screenshot: 'only-on-failure',
-    video: 'retain-on-failure',
-  },
-  projects: [
-    { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
-    { name: 'firefox', use: { ...devices['Desktop Firefox'] } },
-    { name: 'webkit', use: { ...devices['Desktop Safari'] } },
+  workers: 2,
+  forbidOnly: !!process.env.CI,
+  reporter: [
+    ["list"],
+    ["html", { open: "never" }],
+    ["json", { outputFile: "test-results/results.json" }],
   ],
+  use: {
+    baseURL: "http://127.0.0.1:43172",
+    launchOptions: { executablePath: process.env.CHROMIUM_PATH },
+  },
+  webServer: {
+    command: "node scripts/fixture.mjs",
+    url: "http://127.0.0.1:43172/health",
+    reuseExistingServer: false,
+  },
 });

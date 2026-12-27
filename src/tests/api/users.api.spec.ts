@@ -1,57 +1,68 @@
-import { test, expect, request, APIRequestContext } from '@playwright/test';
-
-const API_BASE = process.env.API_BASE_URL || 'https://jsonplaceholder.typicode.com';
-
-let apiContext: APIRequestContext;
-
-test.beforeAll(async () => {
-  apiContext = await request.newContext({ baseURL: API_BASE });
+import { test, expect } from "@playwright/test";
+const user = { name: "Kai", email: "kai@example.test" };
+test("list returns JSON and distinct records", async ({ request }) => {
+  const r = await request.get("/users");
+  expect(r.status()).toBe(200);
+  expect(r.headers()["content-type"]).toContain("application/json");
+  expect((await r.json()).map((x: { id: number }) => x.id)).toEqual([1, 2]);
 });
-
-test.afterAll(async () => {
-  await apiContext.dispose();
+for (const [id, name] of [
+  [1, "Ada"],
+  [2, "Lin"],
+] as const)
+  test("read user " + id, async ({ request }) => {
+    const r = await request.get("/users/" + id);
+    expect(r.status()).toBe(200);
+    expect(await r.json()).toEqual({
+      id,
+      name,
+      email: name.toLowerCase() + "@example.test",
+    });
+  });
+for (const path of ["/users/0", "/users/99", "/users/abc", "/missing"])
+  test("missing " + path, async ({ request }) => {
+    expect((await request.get(path)).status()).toBe(404);
+  });
+for (const limit of ["1", "2", "0", "-1", "1.5", "many", ""])
+  test("page limit " + JSON.stringify(limit), async ({ request }) => {
+    const r = await request.get("/users?limit=" + limit);
+    if (["1", "2"].includes(limit)) {
+      expect(r.status()).toBe(200);
+      expect(await r.json()).toHaveLength(+limit);
+    } else expect(r.status()).toBe(400);
+  });
+for (const [title, data, error] of [
+  ["blank name", { ...user, name: " " }, "name"],
+  ["missing name", { email: user.email }, "name"],
+  ["numeric name", { ...user, name: 3 }, "name"],
+  ["missing email", { name: "Kim" }, "email"],
+  ["invalid email", { ...user, email: "invalid" }, "email"],
+  ["duplicate email", { ...user, email: "ada@example.test" }, "duplicate"],
+] as const)
+  test(title, async ({ request }) => {
+    const r = await request.post("/users", { data });
+    expect(r.status()).toBe(error === "duplicate" ? 409 : 422);
+    expect(await r.json()).toEqual({ error });
+  });
+test("create trims names and ignores client supplied IDs", async ({
+  request,
+}) => {
+  const r = await request.post("/users", {
+    data: { ...user, name: " Kai ", id: 42 },
+  });
+  expect(r.status()).toBe(201);
+  expect(await r.json()).toEqual({ ...user, id: 3 });
 });
-
-test.describe('Users API', () => {
-  test('GET /users returns 200 and valid schema', async () => {
-    const response = await apiContext.get('/users');
-    expect(response.status()).toBe(200);
-
-    const body = await response.json();
-    expect(Array.isArray(body)).toBeTruthy();
-    expect(body.length).toBeGreaterThan(0);
-
-    for (const user of body) {
-      expect(user).toHaveProperty('id');
-      expect(user).toHaveProperty('name');
-      expect(user).toHaveProperty('email');
-      expect(typeof user.email).toBe('string');
-      expect(user.email).toMatch(/@/);
-    }
-  });
-
-  test('GET /users/:id returns correct user and data integrity', async () => {
-    const response = await apiContext.get('/users/1');
-    expect(response.status()).toBe(200);
-
-    const user = await response.json();
-    expect(user.id).toBe(1);
-    expect(user).toHaveProperty('address');
-    expect(user).toHaveProperty('company');
-  });
-
-  test('GET /users/:id returns 404 for non-existent user', async () => {
-    const response = await apiContext.get('/users/999999');
-    expect(response.status()).toBe(404);
-  });
-
-  test('POST /users creates a new user', async () => {
-    const payload = { name: 'Amritanshu Anand', email: 'amritanshu@example.com' };
-    const response = await apiContext.post('/users', { data: payload });
-
-    expect(response.status()).toBe(201);
-    const body = await response.json();
-    expect(body).toHaveProperty('id');
-    expect(body.name).toBe(payload.name);
-  });
-});
+test("reject malformed JSON", async ({ request }) =>
+  expect(
+    (
+      await request.post("/users", {
+        headers: { "content-type": "application/json" },
+        data: Buffer.from("{"),
+      })
+    ).status(),
+  ).toBe(400));
+test("reject plain text", async ({ request }) =>
+  expect((await request.post("/users", { data: "plain" })).status()).toBe(415));
+test("reject unsupported methods", async ({ request }) =>
+  expect((await request.delete("/users")).status()).toBe(405));

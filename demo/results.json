@@ -1,0 +1,228 @@
+{
+  "date": "2026-12-27T11:51:46.094Z",
+  "duration": 3097.022,
+  "rows": [
+    {
+      "name": "router maps chat response",
+      "suite": "Router",
+      "status": "passed",
+      "ms": 43
+    },
+    {
+      "name": "provider errors omit response contents",
+      "suite": "Router",
+      "status": "passed",
+      "ms": 21
+    },
+    {
+      "name": "empty prediction rejected",
+      "suite": "Router",
+      "status": "passed",
+      "ms": 9
+    },
+    {
+      "name": "list returns JSON and distinct records",
+      "suite": "API",
+      "status": "passed",
+      "ms": 56
+    },
+    {
+      "name": "read user 1",
+      "suite": "API",
+      "status": "passed",
+      "ms": 35
+    },
+    {
+      "name": "read user 2",
+      "suite": "API",
+      "status": "passed",
+      "ms": 25
+    },
+    {
+      "name": "missing /users/0",
+      "suite": "API",
+      "status": "passed",
+      "ms": 23
+    },
+    {
+      "name": "missing /users/99",
+      "suite": "API",
+      "status": "passed",
+      "ms": 19
+    },
+    {
+      "name": "missing /users/abc",
+      "suite": "API",
+      "status": "passed",
+      "ms": 16
+    },
+    {
+      "name": "missing /missing",
+      "suite": "API",
+      "status": "passed",
+      "ms": 9
+    },
+    {
+      "name": "page limit \"1\"",
+      "suite": "API",
+      "status": "passed",
+      "ms": 30
+    },
+    {
+      "name": "page limit \"2\"",
+      "suite": "API",
+      "status": "passed",
+      "ms": 25
+    },
+    {
+      "name": "page limit \"0\"",
+      "suite": "API",
+      "status": "passed",
+      "ms": 6
+    },
+    {
+      "name": "page limit \"-1\"",
+      "suite": "API",
+      "status": "passed",
+      "ms": 6
+    },
+    {
+      "name": "page limit \"1.5\"",
+      "suite": "API",
+      "status": "passed",
+      "ms": 8
+    },
+    {
+      "name": "page limit \"many\"",
+      "suite": "API",
+      "status": "passed",
+      "ms": 7
+    },
+    {
+      "name": "page limit \"\"",
+      "suite": "API",
+      "status": "passed",
+      "ms": 19
+    },
+    {
+      "name": "blank name",
+      "suite": "API",
+      "status": "passed",
+      "ms": 15
+    },
+    {
+      "name": "missing name",
+      "suite": "API",
+      "status": "passed",
+      "ms": 13
+    },
+    {
+      "name": "numeric name",
+      "suite": "API",
+      "status": "passed",
+      "ms": 13
+    },
+    {
+      "name": "missing email",
+      "suite": "API",
+      "status": "passed",
+      "ms": 10
+    },
+    {
+      "name": "invalid email",
+      "suite": "API",
+      "status": "passed",
+      "ms": 10
+    },
+    {
+      "name": "duplicate email",
+      "suite": "API",
+      "status": "passed",
+      "ms": 10
+    },
+    {
+      "name": "create trims names and ignores client supplied IDs",
+      "suite": "API",
+      "status": "passed",
+      "ms": 10
+    },
+    {
+      "name": "reject malformed JSON",
+      "suite": "API",
+      "status": "passed",
+      "ms": 10
+    },
+    {
+      "name": "reject plain text",
+      "suite": "API",
+      "status": "passed",
+      "ms": 7
+    },
+    {
+      "name": "reject unsupported methods",
+      "suite": "API",
+      "status": "passed",
+      "ms": 7
+    },
+    {
+      "name": "login rejection bad demo-pass",
+      "suite": "Browser",
+      "status": "passed",
+      "ms": 280
+    },
+    {
+      "name": "login rejection demo-user bad",
+      "suite": "Browser",
+      "status": "passed",
+      "ms": 223
+    },
+    {
+      "name": "login rejection empty demo-pass",
+      "suite": "Browser",
+      "status": "passed",
+      "ms": 242
+    },
+    {
+      "name": "login rejection demo-user empty",
+      "suite": "Browser",
+      "status": "passed",
+      "ms": 324
+    },
+    {
+      "name": "selector recovery unique",
+      "suite": "Recovery",
+      "status": "passed",
+      "ms": 277
+    },
+    {
+      "name": "selector recovery duplicate",
+      "suite": "Recovery",
+      "status": "passed",
+      "ms": 189
+    },
+    {
+      "name": "selector recovery hidden",
+      "suite": "Recovery",
+      "status": "passed",
+      "ms": 191
+    },
+    {
+      "name": "selector recovery unknown",
+      "suite": "Recovery",
+      "status": "passed",
+      "ms": 216
+    },
+    {
+      "name": "selector recovery empty",
+      "suite": "Recovery",
+      "status": "passed",
+      "ms": 200
+    },
+    {
+      "name": "user can log in with valid credentials",
+      "suite": "Browser",
+      "status": "passed",
+      "ms": 300
+    }
+  ]
+}
