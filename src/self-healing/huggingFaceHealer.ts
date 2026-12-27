@@ -8,11 +8,19 @@ export async function suggestSelector(
   ctx: HealingContext,
   transport: typeof fetch = fetch,
 ) {
-  const { HUGGINGFACE_API_KEY: key, HF_MODEL: model } = process.env;
+  const groq = process.env.SELECTOR_PROVIDER === "groq";
+  const key = groq ? process.env.GROQ_API_KEY : process.env.HUGGINGFACE_API_KEY;
+  const model = groq ? process.env.GROQ_MODEL : process.env.HF_MODEL;
   if (!key || !model)
-    throw Error("Set HUGGINGFACE_API_KEY and HF_MODEL to enable recovery");
+    throw Error(
+      groq
+        ? "Set GROQ_API_KEY and GROQ_MODEL"
+        : "Set HUGGINGFACE_API_KEY and HF_MODEL to enable recovery",
+    );
   const r = await transport(
-    "https://router.huggingface.co/v1/chat/completions",
+    groq
+      ? "https://api.groq.com/openai/v1/chat/completions"
+      : "https://router.huggingface.co/v1/chat/completions",
     {
       method: "POST",
       signal: AbortSignal.timeout(10000),

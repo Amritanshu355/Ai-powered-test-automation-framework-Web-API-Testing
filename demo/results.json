@@ -1,21 +1,27 @@
 {
-  "date": "2026-12-27T11:51:46.094Z",
-  "duration": 3097.022,
+  "date": "2026-12-27T19:00:13.350Z",
+  "duration": 12783.622,
   "rows": [
     {
       "name": "router maps chat response",
       "suite": "Router",
       "status": "passed",
-      "ms": 43
+      "ms": 63
     },
     {
       "name": "provider errors omit response contents",
       "suite": "Router",
       "status": "passed",
-      "ms": 21
+      "ms": 26
     },
     {
       "name": "empty prediction rejected",
+      "suite": "Router",
+      "status": "passed",
+      "ms": 15
+    },
+    {
+      "name": "Groq uses its own endpoint and key",
       "suite": "Router",
       "status": "passed",
       "ms": 9
@@ -24,205 +30,205 @@
       "name": "list returns JSON and distinct records",
       "suite": "API",
       "status": "passed",
-      "ms": 56
+      "ms": 124
     },
     {
       "name": "read user 1",
       "suite": "API",
       "status": "passed",
-      "ms": 35
+      "ms": 111
     },
     {
       "name": "read user 2",
       "suite": "API",
       "status": "passed",
-      "ms": 25
+      "ms": 71
     },
     {
       "name": "missing /users/0",
       "suite": "API",
       "status": "passed",
-      "ms": 23
+      "ms": 86
     },
     {
       "name": "missing /users/99",
       "suite": "API",
       "status": "passed",
-      "ms": 19
+      "ms": 43
     },
     {
       "name": "missing /users/abc",
       "suite": "API",
       "status": "passed",
-      "ms": 16
+      "ms": 31
     },
     {
       "name": "missing /missing",
       "suite": "API",
       "status": "passed",
-      "ms": 9
+      "ms": 90
     },
     {
       "name": "page limit \"1\"",
       "suite": "API",
       "status": "passed",
-      "ms": 30
+      "ms": 80
     },
     {
       "name": "page limit \"2\"",
       "suite": "API",
       "status": "passed",
-      "ms": 25
+      "ms": 44
     },
     {
       "name": "page limit \"0\"",
       "suite": "API",
       "status": "passed",
-      "ms": 6
+      "ms": 33
     },
     {
       "name": "page limit \"-1\"",
       "suite": "API",
       "status": "passed",
-      "ms": 6
+      "ms": 27
     },
     {
       "name": "page limit \"1.5\"",
       "suite": "API",
       "status": "passed",
-      "ms": 8
+      "ms": 28
     },
     {
       "name": "page limit \"many\"",
       "suite": "API",
       "status": "passed",
-      "ms": 7
+      "ms": 32
     },
     {
       "name": "page limit \"\"",
       "suite": "API",
       "status": "passed",
-      "ms": 19
+      "ms": 18
     },
     {
       "name": "blank name",
       "suite": "API",
       "status": "passed",
-      "ms": 15
+      "ms": 68
     },
     {
       "name": "missing name",
       "suite": "API",
       "status": "passed",
-      "ms": 13
+      "ms": 14
     },
     {
       "name": "numeric name",
       "suite": "API",
       "status": "passed",
-      "ms": 13
+      "ms": 19
     },
     {
       "name": "missing email",
       "suite": "API",
       "status": "passed",
-      "ms": 10
+      "ms": 39
     },
     {
       "name": "invalid email",
       "suite": "API",
       "status": "passed",
-      "ms": 10
+      "ms": 14
     },
     {
       "name": "duplicate email",
       "suite": "API",
       "status": "passed",
-      "ms": 10
+      "ms": 19
     },
     {
       "name": "create trims names and ignores client supplied IDs",
       "suite": "API",
       "status": "passed",
-      "ms": 10
+      "ms": 44
     },
     {
       "name": "reject malformed JSON",
       "suite": "API",
       "status": "passed",
-      "ms": 10
+      "ms": 49
     },
     {
       "name": "reject plain text",
       "suite": "API",
       "status": "passed",
-      "ms": 7
+      "ms": 16
     },
     {
       "name": "reject unsupported methods",
       "suite": "API",
       "status": "passed",
-      "ms": 7
+      "ms": 16
     },
     {
       "name": "login rejection bad demo-pass",
       "suite": "Browser",
       "status": "passed",
-      "ms": 280
+      "ms": 1884
     },
     {
       "name": "login rejection demo-user bad",
       "suite": "Browser",
       "status": "passed",
-      "ms": 223
+      "ms": 2250
     },
     {
       "name": "login rejection empty demo-pass",
       "suite": "Browser",
       "status": "passed",
-      "ms": 242
+      "ms": 2232
     },
     {
       "name": "login rejection demo-user empty",
       "suite": "Browser",
       "status": "passed",
-      "ms": 324
+      "ms": 907
     },
     {
       "name": "selector recovery unique",
       "suite": "Recovery",
       "status": "passed",
-      "ms": 277
+      "ms": 573
     },
     {
       "name": "selector recovery duplicate",
       "suite": "Recovery",
       "status": "passed",
-      "ms": 189
+      "ms": 430
     },
     {
       "name": "selector recovery hidden",
       "suite": "Recovery",
       "status": "passed",
-      "ms": 191
+      "ms": 479
     },
     {
       "name": "selector recovery unknown",
       "suite": "Recovery",
       "status": "passed",
-      "ms": 216
+      "ms": 592
     },
     {
       "name": "selector recovery empty",
       "suite": "Recovery",
       "status": "passed",
-      "ms": 200
+      "ms": 577
     },
     {
       "name": "user can log in with valid credentials",
       "suite": "Browser",
       "status": "passed",
-      "ms": 300
+      "ms": 2336
     }
   ]
 }
